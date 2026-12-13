@@ -135,7 +135,8 @@ works by implementing the `Loader` interface:
 ```ts
 const myLoader: Loader = {
   async klines(tf, { startTime, endTime, limit }, signal) {
-    const res = await fetch(`/api/bars?tf=${tf}&from=${startTime ?? ''}&to=${endTime ?? ''}&limit=${limit}`, { signal });
+    // signal is a real AbortSignal in the browser; the core only types it structurally (no DOM types)
+    const res = await fetch(`/api/bars?tf=${tf}&from=${startTime ?? ''}&to=${endTime ?? ''}&limit=${limit}`, { signal: signal as AbortSignal });
     return res.json();                        // [{ t, o, h, l, c, v }], oldest first
   },
   settleMs: 5_000,                            // how long after a bar ends your server publishes it as final
