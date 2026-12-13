@@ -180,4 +180,6 @@ wss.on('connection', ws => {
   });
 });
 
-server.listen(PORT, '127.0.0.1', () => log(`demo + proxy: http://localhost:${PORT}`));
+// HOST=0.0.0.0 to try it on a phone over Wi-Fi (only do that without a key: the proxy would spend credits for anyone on the network)
+const HOST = process.env.HOST || '127.0.0.1';
+server.listen(PORT, HOST, () => log(`demo + proxy: http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`));

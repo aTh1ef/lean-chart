@@ -234,7 +234,17 @@ Binance (trade ids): Dup 50 → `dupes 50`; Lose 40 silently → `holes 1`, `rep
 Mock: the 20-minute history hole stays hatched; kill → reconnect → live.
 Create/destroy × 50 → registrations 14 → 714 → **14** (nothing leaked).
 
+## Browsers tested
+
+| Engine | How | Result |
+|---|---|---|
+| Chromium (Chrome) | Playwright, desktop + 375 px phone + iframe, DPR 1 and 2 | all checks pass |
+| WebKit (Safari's engine) | Playwright, desktop 1280×800 + iPhone 13 emulation (DPR 3, touch) | all checks pass: tap crosshair, pan, pinch, long-press measure, chaos buttons, reconnect, timeframes, harness, create/destroy ×50 back to baseline, no console errors |
+| Firefox | not run: Playwright's Firefox build would not start on the test machine (Windows side-by-side error) | untested |
+
+To try it on a phone: run the server **without a key** (so nothing on your network can spend credits) with
+`HOST=0.0.0.0 npm run dev` and open `http://<your-computer's-LAN-IP>:5173` on the phone (same Wi-Fi).
+
 ## Not done yet
 
-Touch testing on a real phone (gestures are unit-tested only) · price-axis drag/lock · per-bar `partial` outline ·
-production proxy (auth, per-user limits).
+Firefox (see above) · price-axis drag/lock · per-bar `partial` outline · production proxy (auth, per-user limits).
