@@ -128,7 +128,7 @@ Binance, a mock or a test harness, and auth/keys stay outside the library.
   (Binance) are exact in any order. Tested in tests/judging.test.ts.
 - **A silently lost tick on Twelve Data is undetectable** (no ids). The periodic REST seal (every 2 min)
   repairs the bar's OHLC; we do not claim to detect it.
-- **Touch** gestures are unit-tested and emulated; not yet tried on a physical phone.
+- **Firefox** is untested (its automation build would not start on the test machine). Chromium, WebKit and a real phone are tested.
 
 ## 9. Versions
 

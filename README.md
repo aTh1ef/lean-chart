@@ -240,6 +240,7 @@ Create/destroy × 50 → registrations 14 → 714 → **14** (nothing leaked).
 |---|---|---|
 | Chromium (Chrome) | Playwright, desktop + 375 px phone + iframe, DPR 1 and 2 | all checks pass |
 | WebKit (Safari's engine) | Playwright, desktop 1280×800 + iPhone 13 emulation (DPR 3, touch) | all checks pass: tap crosshair, pan, pinch, long-press measure, chaos buttons, reconnect, timeframes, harness, create/destroy ×50 back to baseline, no console errors |
+| Real phone | demo opened over Wi-Fi on a physical phone | works: tap crosshair, drag, pinch, long-press measure, double-tap live |
 | Firefox | not run: Playwright's Firefox build would not start on the test machine (Windows side-by-side error) | untested |
 
 To try it on a phone: run the server **without a key** (so nothing on your network can spend credits) with
