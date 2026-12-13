@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeanChart: plain script harness</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#0f1218;color:#ccc;font:13px system-ui}#c{height:70vh}#out{padding:8px;font:12px monospace}</style></head>
+<body>
+<div id="c"></div><div id="out"></div>
+<!-- No bundler, no framework, no loader: the brief's API driven by hand. -->
+<script src="./dist/lean-chart.iife.js"></script>
+<script>
+  const MIN = 60000, now = Date.now(), t0 = Math.floor(now / MIN) * MIN - 300 * MIN;
+  const bars = [];
+  let p = 100;
+  for (let i = 0; i < 300; i++) {
+    if (i >= 200 && i < 215) continue; // a missing interval: must be hatched, not bridged
+    const o = p, c = p + Math.sin(i / 7) * 0.8 + (Math.random() - 0.5);
+    bars.push({ t: t0 + i * MIN, o, h: Math.max(o, c) + 0.3, l: Math.min(o, c) - 0.3, c, v: 10 + Math.random() * 5 });
+    p = c;
+  }
+  const chart = LeanChart.createChart(document.getElementById('c'), { label: 'HARNESS', timeframe: '1min' });
+  chart.setHistory(bars);
+  const out = document.getElementById('out');
+  chart.on('crosshair', x => { out.textContent = x && x.candle ? `crosshair ${new Date(x.t).toISOString()} close ${x.candle.c.toFixed(2)}` : ''; });
+  const timer = setInterval(() => {
+    const t = Date.now();
+    chart.pushUpdate({ t, price: p += (Math.random() - 0.5) * 0.4 });
+    chart.pushUpdate({ t, price: p });                  // duplicate: harmless
+    chart.pushUpdate({ t: t - 90 * 1000, price: p });   // late tick for an older minute: counted, cannot move a close
+  }, 1000);
+  window.harness = { chart, stop() { clearInterval(timer); chart.destroy(); } };
+</script>
+</body></html>

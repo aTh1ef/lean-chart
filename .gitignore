@@ -1,0 +1,17 @@
+# dependencies and build output
+node_modules/
+dist/
+demo/dist/
+
+# secrets: the Twelve Data key lives only in .env, read by server/dev.mjs
+.env
+.env.*
+!.env.example
+
+# working notes and session exports (not part of the submission)
+PLAN.md
+tools/
+ai-transcripts/
+ai-transcripts.zip
+*.log
+.DS_Store

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeanChart demo</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; --bg:#0b0e13; --panel:#141821; --line:#222837; --text:#c9cfdb; --muted:#7d869a; --accent:#26a69a; --warn:#f5a524; --bad:#ef5350; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); height: 100dvh; }
+  header, footer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  footer { border-top: 1px solid var(--line); border-bottom: 0; }
+  .brand { font-weight: 700; margin-right: 8px; }
+  .group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding-right: 8px; margin-right: 4px; border-right: 1px solid var(--line); }
+  .group:last-child { border-right: 0; }
+  .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-right: 2px; }
+  button, select { background: #1c2230; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #3a4357; }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.chaos { border-color: #4a3a22; }
+  button.chaos.on { background: var(--warn); border-color: var(--warn); color: #111; }
+  main { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 6px; min-height: 0; }
+  main.split { grid-template-columns: 1fr 1fr; }
+  .pane { position: relative; min-height: 0; min-width: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  #log { font: 11px/1.35 ui-monospace, Consolas, monospace; color: var(--muted); max-height: 3.2em; overflow: hidden; flex: 1 1 300px; }
+  #log b { color: var(--text); font-weight: 600; }
+  .counter { font: 12px ui-monospace, Consolas, monospace; padding: 4px 8px; border-radius: 6px; background: #1c2230; }
+  .hint { color: var(--muted); font-size: 11px; }
+  @media (max-width: 700px) { main.split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } .hint { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">LeanChart</span>
+  <div class="group"><span class="label">Source</span>
+    <select id="source"><option value="twelvedata">Twelve Data (proxy)</option><option value="mock">Mock (offline)</option><option value="binance">Binance (public)</option></select>
+    <select id="symbol"></select>
+  </div>
+  <div class="group" id="tfs"><span class="label">TF</span></div>
+  <div class="group"><button id="live">⟶ Live</button><button id="theme">Light</button><button id="split">Split view</button><button id="clear">Clear measure</button></div>
+  <span class="hint">drag pan · wheel/pinch zoom · shift-drag / long-press = pinned measure (Esc clears) · hover/tap crosshair · double-click live</span>
+</header>
+<main id="main"><div class="pane" id="paneA"></div></main>
+<footer>
+  <div class="group"><span class="label">Chaos</span>
+    <button class="chaos" id="drop">Drop 20s</button>
+    <button class="chaos" id="kill">Kill socket</button>
+    <button class="chaos" id="skip">Lose 40 silently</button>
+    <button class="chaos" id="dup">Dup 50</button>
+    <button class="chaos" id="shuffle">Shuffle</button>
+    <button class="chaos" id="late">Late 2–4s</button>
+    <button class="chaos" id="garbage">Garbage</button>
+  </div>
+  <div class="group"><span class="label">Lifecycle</span>
+    <button id="stress">Create/destroy ×50</button>
+    <span class="counter" id="live-count">registrations: –</span>
+  </div>
+  <div id="log"></div>
+</footer>
+<script type="module" src="./dist/demo.js"></script>
+</body>
+</html>
