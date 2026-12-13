@@ -44,6 +44,127 @@ proves `destroy()` leaves nothing behind (the registration counter returns to it
 The Twelve Data key never reaches the browser: `server/dev.mjs` holds it, allow-lists requests, caches REST for
 60 s, caps spending at 7 credits/min and shares one upstream WebSocket between all tabs.
 
+## How to use it
+
+### 1. Install
+
+The library is not on npm; install it straight from GitHub (it builds itself on install):
+
+```bash
+npm install github:aTh1ef/lean-chart
+```
+
+Or clone this repo, run `npm install && npm run build`, and copy `dist/` into your project.
+
+### 2. Give it a container with a size
+
+The chart fills its container and follows it with a `ResizeObserver`, so the container needs a height:
+
+```html
+<div id="chart" style="height: 480px"></div>
+```
+
+### 3a. Plain HTML, no build step
+
+```html
+<script src="lean-chart.iife.js"></script>   <!-- from dist/ -->
+<script>
+  const chart = LeanChart.createChart(document.getElementById('chart'), { label: 'BTC/USD' });
+  chart.setHistory(bars);                          // [{ t, o, h, l, c, v? }], t = bar start in ms (UTC)
+  socket.onmessage = e => {
+    const m = JSON.parse(e.data);
+    chart.pushUpdate({ t: m.timestamp * 1000, price: m.price });
+  };
+</script>
+```
+
+A complete working page is [demo/harness.html](demo/harness.html).
+
+### 3b. TypeScript or an ES-module bundler
+
+```ts
+import { createChart, type Bar, type Tick } from 'lean-chart';
+
+const chart = createChart(document.getElementById('chart')!, {
+  timeframe: '1min',          // '1m' | '5m' | '15m' | '1h' | '4h' | '1d' | '1w', or '1min' | '5min' | '1day' ...
+  theme: 'dark',              // or 'light', or your own Theme object
+  priceDecimals: 2,
+  label: 'BTC/USD',           // shown in the health badge
+  timeZone: 'UTC',            // axis labels; defaults to the browser's zone
+  touchMode: 'pan-y',         // 'pan-y' lets a vertical swipe scroll the page; 'capture' keeps all touches
+});
+```
+
+Types ship with the package; there is nothing extra to install.
+
+### 4. Feed it data
+
+**You own the connection, the chart owns the rules.** Push whatever arrives; duplicates, late and out-of-order
+updates are handled inside.
+
+```ts
+chart.setHistory(bars);                       // 1m bars; replaces the series
+chart.setFeedStatus('connecting');            // tell it about your socket: 'connecting' | 'open' | 'closed'
+ws.onopen    = () => chart.setFeedStatus('open');
+ws.onclose   = () => chart.setFeedStatus('closed');   // the badge shows RECONNECTING, the gap is hatched
+ws.onmessage = e => chart.pushUpdate(toTick(e));      // { t, price, size?, id? } or a bar { t, o, h, l, c, v? }
+```
+
+Pass `id` when your feed has trade ids: duplicates are then dropped exactly. Without ids, repeats are treated as
+real prices (they cannot change high or low), and ticks for an older minute only widen that bar.
+
+### 5. Or let it fetch history and repair gaps itself
+
+Give it a `loader` and it loads history, pages older data when you pan left, and after every reconnect
+fetches the closed bars it missed (marked amber in the strip):
+
+```ts
+import { createChart, twelveDataLoader, connectTwelveData } from 'lean-chart';
+
+const chart = createChart(el, { loader: twelveDataLoader('BTC/USD'), label: 'BTC/USD' });
+const feed = connectTwelveData('BTC/USD', {
+  onTrades: t => chart.pushUpdate(t),
+  onStatus: s => chart.setFeedStatus(s),
+});
+```
+
+`twelveDataLoader` calls `/td/time_series` and `connectTwelveData` opens `/td/ws` on your own origin: serve them
+with a proxy that holds the key, as `server/dev.mjs` does. Never put the key in browser code. Any other source
+works by implementing the `Loader` interface:
+
+```ts
+const myLoader: Loader = {
+  async klines(tf, { startTime, endTime, limit }, signal) {
+    const res = await fetch(`/api/bars?tf=${tf}&from=${startTime ?? ''}&to=${endTime ?? ''}&limit=${limit}`, { signal });
+    return res.json();                        // [{ t, o, h, l, c, v }], oldest first
+  },
+  settleMs: 5_000,                            // how long after a bar ends your server publishes it as final
+};
+```
+
+### 6. Listen
+
+```ts
+const off = chart.on('crosshair', x => x && showDetails(x.candle));   // also 'measure', 'health', 'stats', 'error'
+off();                                                               // every on() returns its unsubscribe
+```
+
+### 7. Clean up
+
+```ts
+feed.close();       // your connection
+chart.destroy();    // removes its canvases, listeners, observers, timers, animation frames and pending requests
+```
+
+The chart never opens sockets of its own, so these two calls leave nothing running. In a framework, call them
+in your component's unmount hook.
+
+### Embedded views and mobile
+
+Works in a WebView or an iframe: touch drag pans, pinch zooms, a tap pins the crosshair, a long press starts a
+measure, and a double tap returns to live. Canvases are sized for the device pixel ratio, so they stay sharp on
+phones.
+
 ## How it maps to the judging criteria
 
 | Criterion | Where to look |
@@ -55,7 +176,7 @@ The Twelve Data key never reaches the browser: `server/dev.mjs` holds it, allow-
 | Decision-making | DECISIONS §6–8: what was left out, what didn't work out, known limits |
 | Data hygiene | DECISIONS §5; no globals, visible-range rendering, bounded memory, key kept server-side |
 
-## API
+## API reference
 
 ```ts
 const chart = createChart(el, { loader: twelveDataLoader('BTC/USD'), timeframe: '1min', label: 'BTC/USD' });

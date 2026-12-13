@@ -2,15 +2,32 @@
   "name": "lean-chart",
   "version": "0.1.0",
   "description": "Lean, framework-agnostic live financial charting library (Canvas 2D, zero runtime deps).",
+  "private": true,
   "type": "module",
   "main": "dist/lean-chart.esm.js",
-  "types": "dist/index.d.ts",
+  "module": "dist/lean-chart.esm.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/lean-chart.esm.js"
+    },
+    "./iife": "./dist/lean-chart.iife.js"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node build.mjs && tsc -p tsconfig.build.json",
     "dev": "node server/dev.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check:core": "tsc --noEmit -p tsconfig.core.json"
+    "check:core": "tsc --noEmit -p tsconfig.core.json",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -18,9 +35,5 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "ws": "^8.23.2"
-  },
-  "engines": {
-    "node": ">=20"
-  },
-  "private": true
+  }
 }
