@@ -97,6 +97,8 @@ const server = http.createServer((req, res) => {
     if (!KEY) return send(res, 503, { status: 'error', message: 'no key configured' });
     return void timeSeries(u.searchParams, res).catch(e => send(res, 502, { status: 'error', message: String(e?.message || e) }));
   }
+  // no key configured (e.g. a fresh clone): open the offline mock instead of a feed that cannot load
+  if (!KEY && u.pathname === '/' && !u.searchParams.has('source')) { res.writeHead(302, { location: '/?source=mock' }); return res.end(); }
   if (u.pathname === '/td/status') return send(res, 200, { upstream: up.state, clients: clients.size, symbols: [...refs.keys()], credits60s: spent.length });
   serveStatic(u.pathname, res);
 });

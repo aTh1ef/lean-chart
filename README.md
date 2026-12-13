@@ -32,7 +32,7 @@ npm run check:core     # compiles src/core with NO DOM types: the portability pr
 npm run build          # dist/lean-chart.esm.js and dist/lean-chart.iife.js (window.LeanChart)
 ```
 
-No key? Open `http://localhost:5173/?source=mock` (offline, shaped like Twelve Data, with a 20-minute hole in
+No key? The demo opens the offline mock automatically: `http://localhost:5173/?source=mock` (offline, shaped like Twelve Data, with a 20-minute hole in
 its history) or `?source=binance` (public API, has trade ids).
 
 **Try in the demo:** drag to pan, wheel or pinch to zoom, hover or tap for the crosshair, shift-drag for a pinned
